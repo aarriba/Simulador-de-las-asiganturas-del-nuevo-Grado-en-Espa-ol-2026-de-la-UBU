@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Reconocimiento de Créditos: Plan del Grado en español (2003) → 2026</title>
+    <style>
+        :root {
+            --b: #28a745;    /* Verde: Básica */
+            --ob: #dc3545;   /* Rojo: Obligatoria */
+            --op: #6f42c1;   /* Morado: Optativa */
+            --navy: #1a3a5a;
+            --bg: #f4f7f6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); padding: 20px; color: #333; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: var(--navy); margin-bottom: 5px; font-size: 1.8em; }
+        .subtitle { font-size: 0.82em; color: #666; max-width: 900px; margin: 0 auto; line-height: 1.4; }
+        
+        .main-wrapper { display: flex; gap: 20px; align-items: flex-start; max-width: 1400px; margin: auto; }
+        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 50%; }
+        h2 { border-bottom: 3px solid var(--navy); padding-bottom: 5px; margin-top: 0; font-size: 1.3em; }
+
+        .curso-header { background: var(--navy); color: white; padding: 6px 12px; margin-top: 20px; font-weight: bold; border-radius: 4px; }
+        .semestre-header { background: #e9ecef; border-left: 5px solid var(--navy); padding: 5px 10px; font-weight: bold; margin: 12px 0 6px 0; font-size: 0.95em; display: flex; align-items: center; justify-content: space-between; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        td { border: 1px solid #dee2e6; padding: 8px; font-size: 0.85em; }
+        .chk-td { width: 30px; text-align: center; }
+        
+        /* Colores por Tipología */
+        .B { color: var(--b); font-weight: bold; }
+        .OB { color: var(--ob); font-weight: bold; }
+        .OP { color: var(--op); font-weight: bold; }
+        .badge { color: white; padding: 3px 6px; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
+        .bg-B { background-color: var(--b); }
+        .bg-OB { background-color: var(--ob); }
+        .bg-OP { background-color: var(--op); }
+
+        .stats-container { margin-top: 20px; padding: 15px; background: #fff; border: 2px solid var(--navy); border-radius: 10px; }
+        .stats-grid { display: flex; justify-content: space-around; text-align: center; font-weight: bold; }
+        .val { font-size: 1.8em; display: block; }
+        
+        .alerta-sobra { color: #dc3545; font-weight: bold; margin-top: 15px; text-align: center; display: none; background: #fff5f5; padding: 10px; border-radius: 5px; }
+        .pendientes-box { margin-top: 20px; padding: 20px; background: #eef4f9; border-radius: 10px; }
+        .missing-list { column-count: 2; margin-top: 10px; font-size: 0.85em; list-style-type: none; padding: 0; }
+        .missing-list li { margin-bottom: 4px; border-bottom: 1px solid #c8d6e2; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Simulador de Reconocimiento de Créditos: Plan del Grado en español (2003) → 2026</h1>
+    <p class="subtitle">Simulador creado por adl1011@alu.ubu.es con la ayuda de una IA, a partir de la información que se encuentra de manera pública en <a href="https://www.ubu.es/grado-en-espanol-lengua-y-literatura-virtual/informacion-basica/plan-de-estudios" target="_blank">https://www.ubu.es/grado-en-espanol-lengua-y-literatura-virtual/informacion-basica/plan-de-estudios</a> (última revisión el 12/06/2026).<br>
+    Esta herramienta puede tener fallos, así que todas las sugerencias o correcciones se atenderán por dicho correo electrónico</p>
+</header>
+
+<div class="main-wrapper">
+    <!-- PANEL IZQUIERDO: PLAN ANTIGUO -->
+    <div class="panel">
+        <h2>Plan Antiguo (Grado 2500671)</h2>
+        <div id="old-plan-root"></div>
+    </div>
+
+    <!-- PANEL DERECHO: PLAN NUEVO -->
+    <div class="panel">
+        <h2>Reconocimiento Plan Nuevo (Grado 1500631)</h2>
+        <div id="new-plan-root"><p style="text-align:center; color:#999; padding-top:30px;">Selecciona tus asignaturas aprobadas a la izquierda.</p></div>
+        
+        <div class="stats-container">
+            <div class="stats-grid">
+                <div><span id="st-b" style="color:var(--b)" class="val">0</span> / 60 B</div>
+                <div><span id="st-ob" style="color:var(--ob)" class="val">0</span> / 144 OB</div>
+                <div><span id="st-op" style="color:var(--op)" class="val">0</span> / 30 OP</div>
+            </div>
+            <div id="alertas" class="alerta-sobra"></div>
+        </div>
+
+        <div id="box-pendientes" class="pendientes-box" style="display:none;">
+            <strong>Asignaturas pendientes para completar el Grado:</strong>
+            <p id="sumario-falta" style="margin: 5px 0; font-weight: bold;"></p>
+            <ul id="lista-pendientes" class="missing-list"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// Base de datos del Plan Antiguo (Fuentes: Asignaturas y PLAN ANTIGUO.pdf)
+const subjectsOld = [
+    { c: 1, s: 1, asigs: [
+        {id: 5372, n: "Fonética y Fonología Españolas", t: "B"},
+        {id: 5373, n: "Lingüística General", t: "B"},
+        {id: 5382, n: "Bases Culturales del Mundo Occidental", t: "B"},
+        {id: 5377, n: "Literatura Española. Edad Media", t: "B"},
+        {id: 5375, n: "Cultura y Literatura Inglesa", t: "OB"}
+    ]},
+    { c: 1, s: 2, asigs: [
+        {id: 5378, n: "Gramática del Español: Morfología", t: "B"},
+        {id: 5379, n: "Lengua Latina I", t: "B"},
+        {id: 5376, n: "Teoría y Críticas Literarias", t: "B"},
+        {id: 5383, n: "Literatura Española. S.XVI", t: "B"},
+        {id: 5381, n: "Cultura y Sociedad de las Com. Angloparlantes", t: "OB"}
+    ]},
+    { c: 2, s: 3, asigs: [
+        {id: 5384, n: "Sintaxis del Español", t: "B"},
+        {id: 5386, n: "Español Lengua Extranjera I", t: "OB"},
+        {id: 5387, n: "Lengua Latina II", t: "B"},
+        {id: 5388, n: "Literatura Española. S.XVII (I)", t: "B"},
+        {id: 5393, n: "Retórica y Métrica Literarias", t: "OB"}
+    ]},
+    { c: 2, s: 4, asigs: [
+        {id: 5385, n: "Cultura Material y Mentalidades en Hist. España", t: "OB"},
+        {id: 5389, n: "Análisis Sintáctico de Textos en Español", t: "OB"},
+        {id: 5392, n: "Cultura Clásica", t: "B"},
+        {id: 5394, n: "Literatura Española. S.XVII (II)", t: "B"},
+        {id: 5391, n: "Textos Lit. Contemporáneos Lengua Inglesa", t: "OB"}
+    ]},
+    { c: 3, s: 5, asigs: [
+        {id: 5395, n: "Semántica del Español", t: "B"},
+        {id: 5396, n: "Latín Vulgar", t: "OB"},
+        {id: 5397, n: "Tradición Clásica", t: "OB"},
+        {id: 5398, n: "Literatura Española. S.XVIII-XIX", t: "OB"},
+        {id: 5403, n: "Teoría de la Narración", t: "OP"}
+    ]},
+    { c: 3, s: 6, asigs: [
+        {id: 5399, n: "Pragmática del Español", t: "OB"},
+        {id: 5400, n: "Historia de la Lengua Española", t: "B"},
+        {id: 5401, n: "Literatura Hispanoamericana", t: "OB"},
+        {id: 5402, n: "Español Lengua Extranjera II", t: "OB"},
+        {id: 5406, n: "Literatura Española y Cine", t: "OP"}
+    ]},
+    { c: 4, s: 7, asigs: [
+        {id: 5409, n: "Literatura Española. Siglos XX-XXI (I)", t: "OB"},
+        {id: 5410, n: "Herramientas Informáticas", t: "OB"},
+        {id: 5414, n: "Enseñanza de la Lengua Materna", t: "OP"},
+        {id: 5416, n: "Literatura y Periodismo en Español", t: "OP"},
+        {id: 5417, n: "Literatura Clásica", t: "OP"}
+    ]},
+    { c: 4, s: 8, asigs: [
+        {id: 5411, n: "Literatura Española. Siglos XX-XXI (II)", t: "OB"},
+        {id: 5412, n: "Léxico del Español", t: "OB"},
+        {id: 5413, n: "Trabajo Fin de Grado", t: "OB"},
+        {id: 5423, n: "Norma y Uso del Español", t: "OP"},
+        {id: 5424, n: "Literatura Universal y Comparada", t: "OP"}
+    ]}
+];
+
+// Estructura Completa del Plan Nuevo (Fuente: 2.pdf / Tabla 7)
+const subjectsNewFull = [
+    {n: "Norma y Uso del Español", t: "B", c: 1, s: 1}, {n: "Literatura Española Medieval (II)", t: "B", c: 1, s: 1},
+    {n: "Cultura y Lengua Anglófonas", t: "B", c: 1, s: 2}, {n: "Bases Culturales del Mundo Occidental", t: "B", c: 1, s: 2},
+    {n: "Sintaxis del Español", t: "B", c: 2, s: 3}, {n: "Retórica y Literatura", t: "B", c: 2, s: 3},
+    {n: "Narrativa: Teoría y Análisis", t: "B", c: 2, s: 3}, {n: "Literatura Clásica y su Pervivencia", t: "B", c: 2, s: 4},
+    {n: "Literatura Hispanoamericana (I)", t: "B", c: 2, s: 4}, {n: "Lengua Latina", t: "B", c: 2, s: 4},
+    {n: "Fonética y Fonología del Español", t: "OB", c: 1, s: 1}, {n: "Introducción a la Lingüística", t: "OB", c: 1, s: 1},
+    {n: "Literatura Española Medieval (I)", t: "OB", c: 1, s: 1}, {n: "Teoría y Crítica Literarias", t: "OB", c: 1, s: 2},
+    {n: "Morfología del Español", t: "OB", c: 1, s: 2}, {n: "Literatura Española del Siglo XVI", t: "OB", c: 1, s: 2},
+    {n: "Léxico del Español", t: "OB", c: 2, s: 3}, {n: "Literatura Española del Siglo XVII (I)", t: "OB", c: 2, s: 3},
+    {n: "Variedades del Español", t: "OB", c: 2, s: 4}, {n: "Literatura Española del Siglo XVII (II)", t: "OB", c: 2, s: 4},
+    {n: "Latín Vulgar", t: "OB", c: 3, s: 5}, {n: "Literatura Española del Siglo XVIII", t: "OB", c: 3, s: 5},
+    {n: "Historia del Español", t: "OB", c: 3, s: 6}, {n: "Español como Lengua Extranjera", t: "OB", c: 3, s: 6},
+    {n: "Literatura Española del Siglo XIX", t: "OB", c: 3, s: 6}, {n: "Semántica del Español", t: "OB", c: 4, s: 7},
+    {n: "Literatura Comparada", t: "OB", c: 4, s: 7}, {n: "Literatura Española del Siglo XX (I)", t: "OB", c: 4, s: 7},
+    {n: "Literatura Hispanoamericana (II)", t: "OB", c: 4, s: 7}, {n: "Herramientas Informáticas para la Filología", t: "OB", c: 4, s: 7},
+    {n: "Pragmática del Español", t: "OB", c: 4, s: 8}, {n: "Análisis del Discurso en Español", t: "OB", c: 4, s: 8},
+    {n: "Literatura Española del Siglo XX (II)", t: "OB", c: 4, s: 8}, {n: "Literatura Española del Siglo XXI", t: "OB", c: 4, s: 8},
+    {n: "Trabajo Fin de Grado", t: "OB", c: 4, s: 8}
+];
+
+// Reglas de Adaptación (Lógica Tabla 2)
+const mapAdaptRules = {
+    5372: ["Fonética y Fonología del Español"], 5373: ["Introducción a la Lingüística"],
+    5382: ["Bases Culturales del Mundo Occidental"], 5377: ["Literatura Española Medieval (I)", "Literatura Española Medieval (II)"],
+    5375: ["Cultura y Lengua Anglófonas", "CRED_OP"], 5378: ["Morfología del Español"],
+    5379: ["Lengua Latina", "CRED_OP"], 5376: ["Teoría y Crítica Literarias"],
+    5383: ["Literatura Española del Siglo XVI"], 5381: ["Cultura y Lengua Anglófonas", "CRED_OP"],
+    5384: ["Sintaxis del Español", "CRED_OP"], 5386: ["Español como Lengua Extranjera", "CRED_OP"],
+    5387: ["Lengua Latina", "CRED_OP"], 5388: ["Literatura Española del Siglo XVII (I)"],
+    5393: ["Retórica y Literatura"], 5385: ["CRED_OP"],
+    5389: ["Análisis del Discurso en Español", "Sintaxis del Español", "CRED_OP"], 5392: ["CRED_OP"],
+    5394: ["Literatura Española del Siglo XVII (II)"], 5391: ["Cultura y Lengua Anglófonas", "CRED_OP"],
+    5395: ["Semántica del Español"], 5396: ["Latín Vulgar"],
+    5397: ["Literatura Clásica y su Pervivencia", "CRED_OP"], 5398: ["Literatura Española del Siglo XVIII", "Literatura Española del Siglo XIX"],
+    5403: ["Narrativa: Teoría y Análisis"], 5399: ["Pragmática del Español"],
+    5400: ["Historia del Español"], 5401: ["Literatura Hispanoamericana (I)", "Literatura Hispanoamericana (II)"],
+    5402: ["Español como Lengua Extranjera", "CRED_OP"], 5406: ["CRED_OP"],
+    5409: ["Literatura Española del Siglo XX (I)"], 5410: ["Herramientas Informáticas para la Filología"],
+    5414: ["Español como Lengua Extranjera", "CRED_OP"], 5416: ["CRED_OP"],
+    5417: ["Literatura Clásica y su Pervivencia"], 5411: ["Literatura Española del Siglo XX (II)"],
+    5412: ["Léxico del Español", "Historia del Español"], 5413: ["Trabajo Fin de Grado"],
+    5423: ["Norma y Uso del Español"], 5424: ["Literatura Comparada"]
+};
+
+function init() {
+    let html = "";
+    for (let c = 1; c <= 4; c++) {
+        html += `<div class="curso-header">CURSO ${c}º</div>`;
+        for (let s = (c * 2 - 1); s <= (c * 2); s++) {
+            const semData = subjectsOld.find(x => x.c === c && x.s === s);
+            html += `<div class="semestre-header">
+                        <label><input type="checkbox" onchange="toggleAllSem(this, ${s})"> Semestre ${s}</label>
+                     </div><table id="table-s${s}">`;
+            semData.asigs.forEach(a => {
+                html += `<tr>
+                            <td class="chk-td"><input type="checkbox" class="cb cb-s${s}" data-id="${a.id}" onchange="calculate()"></td>
+                            <td>${a.n}</td>
+                            <td width="30"><span class="${a.t}">${a.t}</span></td>
+                         </tr>`;
+            });
+            html += `</table>`;
+        }
+    }
+    document.getElementById("old-plan-root").innerHTML = html;
+}
+
+function toggleAllSem(chk, s) {
+    document.querySelectorAll(`.cb-s${s}`).forEach(x => x.checked = chk.checked);
+    calculate();
+}
+
+function calculate() {
+    const selected = Array.from(document.querySelectorAll(".cb:checked")).map(x => x.dataset.id);
+    let usedNames = new Set();
+    let resList = [];
+    let creds = { B: 0, OB: 0, OP: 0 };
+
+    selected.forEach(id => {
+        const rules = mapAdaptRules[id];
+        if (!rules) return;
+
+        // Excepciones de doble reconocimiento [3-5]
+        if (["5377", "5398", "5401"].includes(id)) {
+            rules.forEach(name => {
+                const asigNew = subjectsNewFull.find(a => a.n === name);
+                if (asigNew) {
+                    resList.push(asigNew);
+                    usedNames.add(asigNew.n);
+                    creds[asigNew.t] += 6;
+                }
+            });
+        } else {
+            // Regla general: una única asignatura con prelación [2]
+            for (let name of rules) {
+                if (name === "CRED_OP") {
+                    resList.push({ n: "6 créditos optativos", t: "OP", c: 3, s: 6 });
+                    creds.OP += 6;
+                    break;
+                }
+                if (!usedNames.has(name)) {
+                    const asigNew = subjectsNewFull.find(a => a.n === name);
+                    if (asigNew) {
+                        resList.push(asigNew);
+                        usedNames.add(asigNew.n);
+                        creds[asigNew.t] += 6;
+                        break;
+                    }
+                }
+            }
+        }
+    });
+
+    renderNew(resList);
+    renderStats(creds, usedNames);
+}
+
+function renderNew(data) {
+    const root = document.getElementById("new-plan-root");
+    if (!data.length) { root.innerHTML = "<p style='text-align:center; color:#999; padding-top:30px;'>Selecciona tus asignaturas.</p>"; return; }
+    
+    let html = "";
+    for (let c = 1; c <= 4; c++) {
+        const cursoAsigs = data.filter(x => x.c === c);
+        if (cursoAsigs.length) {
+            html += `<div class="curso-header">CURSO ${c}º</div>`;
+            for (let s = (c * 2 - 1); s <= (c * 2); s++) {
+                const semAsigs = cursoAsigs.filter(x => x.s === s);
+                if (semAsigs.length) {
+                    html += `<div class="semestre-header">Semestre ${s}</div><table>`;
+                    semAsigs.forEach(a => { html += `<tr><td>${a.n}</td><td width="30"><span class="badge bg-${a.t}">${a.t}</span></td></tr>`; });
+                    html += `</table>`;
+                }
+            }
+        }
+    }
+    root.innerHTML = html;
+}
+
+function renderStats(creds, used) {
+    document.getElementById("st-b").innerText = creds.B;
+    document.getElementById("st-ob").innerText = creds.OB;
+    document.getElementById("st-op").innerText = creds.OP;
+
+    let alertHtml = "";
+    if (creds.B > 60) alertHtml += `Te reconocen ${Math.floor((creds.B - 60) / 6)} de asignaturas Básicas de sobra.<br>`;
+    if (creds.OB > 144) alertHtml += `Te reconocen ${Math.floor((creds.OB - 144) / 6)} de asignaturas Obligatorias de sobra.<br>`;
+    if (creds.OP > 30) alertHtml += `Te reconocen ${Math.floor((creds.OP - 30) / 6)} de asignaturas Optativas de sobra.`;
+    
+    const alertBox = document.getElementById("alertas");
+    alertBox.innerHTML = alertHtml;
+    alertBox.style.display = alertHtml ? "block" : "none";
+
+    const pendBox = document.getElementById("box-pendientes");
+    if (used.size > 0 || creds.OP > 0) {
+        pendBox.style.display = "block";
+        const mB = Math.max(0, 10 - Math.floor(creds.B / 6));
+        const mOB = Math.max(0, 24 - Math.floor(creds.OB / 6));
+        const mOP = Math.max(0, 5 - Math.floor(creds.OP / 6));
+        
+        document.getElementById("sumario-falta").innerText = `Faltan por cursar: ${mB} Básicas, ${mOB} Obligatorias y ${mOP} Optativas.`;
+        
+        let listHtml = "";
+        subjectsNewFull.forEach(a => {
+            if (!used.has(a.n)) listHtml += `<li>${a.n} (${a.t})</li>`;
+        });
+        document.getElementById("lista-pendientes").innerHTML = listHtml;
+    } else {
+        pendBox.style.display = "none";
+    }
+}
+
+init();
+</script>
+</body>
+</html>
